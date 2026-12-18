@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PopOff
+GenericName=Voice computer use
+Comment=Talk to your desktop: always-listening cloud voice, silent HUD (Super+KP_Enter mutes/unmutes)
+Exec=popoff daemon --live-host
+Icon=audio-input-microphone
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=voice;assistant;computer use;accessibility;
+StartupNotify=false

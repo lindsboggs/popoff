@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>#general · Crew Hangout</title>
+<style>
+ body{font-family:sans-serif;margin:0;background:#2b2622;color:#eee;display:flex;height:100vh}
+ aside{width:200px;background:#211d1a;padding:12px} aside div{padding:4px 6px;color:#bbb}
+ main{flex:1;display:flex;flex-direction:column} header{padding:10px 16px;border-bottom:1px solid #444;font-weight:bold}
+ #log{flex:1;overflow:auto;padding:12px 16px} .m{margin:6px 0} .m b{color:#e0b070}
+ footer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #444}
+ textarea{flex:1;height:44px;background:#3a332e;color:#eee;border:1px solid #555;border-radius:6px;padding:8px;font-size:15px}
+ button.send{width:44px;height:44px;border-radius:22px;border:0;background:#c07a2c;color:#fff;font-size:20px}
+ .video{margin:8px 16px;padding:8px;background:#000;color:#ccc;display:flex;gap:10px;align-items:center}
+</style></head><body>
+<aside><div data-id="ch-general"># general</div><div data-id="ch-random"># random</div><div data-id="ch-builds"># builds</div></aside>
+<main><header># general — 14 members</header>
+<div class="video"><span>&#9654; standup-recording.mp4 (playing 03:12 / 41:00)</span><button data-id="vid-pause" aria-label="Pause video">&#10074;&#10074;</button><button data-id="vid-mute" aria-label="Mute video">&#128264;</button></div>
+<div id="log">
+ <div class="m"><b>Sam</b> anyone know if the build is fixed?</div>
+ <div class="m"><b>Jordan</b> CI was red all morning</div>
+ <div class="m"><b>Alex</b> i'll check after lunch</div>
+</div>
+<footer><textarea data-id="composer" placeholder="Message #general"></textarea><button class="send" data-id="send-btn">&#10148;</button></footer>
+</main>
+<script>
+const ta=document.querySelector('textarea'), log=document.getElementById('log');
+function send(){ const v=ta.value; if(!v.trim())return; window.__fixtureLog({id:'chat',kind:'sent',value:v});
+  const d=document.createElement('div'); d.className='m'; d.innerHTML='<b>Morgan</b> '; d.appendChild(document.createTextNode(v)); log.appendChild(d); ta.value=''; }
+ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
+document.querySelector('.send').addEventListener('click',send);
+</script>
+<script src="/fixture.js"></script>
+</body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sketchpad - Fixture</title>
+<style>body{margin:0;background:#2b2622} canvas{display:block}</style></head><body>
+<canvas id="c" aria-label="sketchpad-canvas" width="900" height="1400"></canvas>
+<script>
+// Every tool is drawn on a <canvas>: invisible to AT-SPI (zero-a11y app), exact ground truth from TOOLS.
+const c=document.getElementById('c'), g=c.getContext('2d');
+const TOOLS=[
+ {id:"brush",label:"Brush",x:30,y:30,w:110,h:56,icon:"✎"},
+ {id:"eraser",label:"Eraser",x:150,y:30,w:110,h:56,icon:"⌫"},
+ {id:"fill",label:"Fill",x:270,y:30,w:110,h:56,icon:"▧"},
+ {id:"text",label:"Text",x:390,y:30,w:110,h:56,icon:"T"},
+ {id:"undo",label:"",x:560,y:30,w:56,h:56,icon:"↶"},
+ {id:"redo",label:"",x:626,y:30,w:56,h:56,icon:"↷"},
+ {id:"zoom-in",label:"",x:760,y:30,w:56,h:56,icon:"+"},
+ {id:"zoom-out",label:"",x:826,y:30,w:56,h:56,icon:"−"},
+ {id:"red",label:"",x:30,y:120,w:48,h:48,color:"#d32f2f"},
+ {id:"green",label:"",x:88,y:120,w:48,h:48,color:"#388e3c"},
+ {id:"blue",label:"",x:146,y:120,w:48,h:48,color:"#1976d2"},
+ {id:"yellow",label:"",x:204,y:120,w:48,h:48,color:"#fbc02d"},
+ {id:"black",label:"",x:262,y:120,w:48,h:48,color:"#111111"},
+ {id:"layers",label:"Layers",x:30,y:1290,w:150,h:60,icon:"≣"},
+ {id:"export",label:"Export PNG",x:700,y:1290,w:170,h:60,icon:"⇩"},
+];
+let activeTool="", activeColor="black";
+const COLOR_HEX={red:"#d32f2f",green:"#388e3c",blue:"#1976d2",yellow:"#fbc02d",black:"#111111"};
+function draw(){g.fillStyle="#fffdf8";g.fillRect(0,0,c.width,c.height);
+ g.fillStyle="#efe6d8";g.fillRect(0,0,c.width,190);g.fillRect(0,1270,c.width,130);
+ g.fillStyle="#fff";g.fillRect(30,210,840,1040);g.strokeStyle="#c9bba6";g.strokeRect(30,210,840,1040);
+ drawToolbar();
+ g.fillStyle="#9a8a75";g.font="20px sans-serif";g.fillText("Drawing area",380,730);}
+function drawToolbar(){
+ g.fillStyle="#efe6d8";g.fillRect(0,0,c.width,190);g.fillRect(0,1270,c.width,130);
+ for(const t of TOOLS){
+  if(t.color){g.fillStyle=t.color;g.fillRect(t.x,t.y,t.w,t.h);
+   g.strokeStyle=(activeColor===t.id)?"#000":"#555";g.lineWidth=(activeColor===t.id)?4:1;g.strokeRect(t.x,t.y,t.w,t.h);continue;}
+  g.fillStyle=(activeTool===t.id)?"#e6d5bc":"#fbf7f0";g.fillRect(t.x,t.y,t.w,t.h);
+  g.strokeStyle=(activeTool===t.id)?"#2b2622":"#8d7b66";g.lineWidth=(activeTool===t.id)?3:2;g.strokeRect(t.x,t.y,t.w,t.h);
+  g.fillStyle="#3b2f2a";g.font="26px sans-serif";g.textBaseline="middle";
+  if(t.label){g.fillText(t.icon,t.x+10,t.y+t.h/2);g.font="17px sans-serif";g.fillText(t.label,t.x+42,t.y+t.h/2);}
+  else{g.textAlign="center";g.fillText(t.icon,t.x+t.w/2,t.y+t.h/2);g.textAlign="start";}
+ }}
+draw();
+window.__TOOLS=TOOLS;
+function canvasPt(e){const r=c.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+function inDrawArea(x,y){return x>=30&&x<=870&&y>=210&&y<=1250;}
+c.addEventListener('click',e=>{const {x,y}=canvasPt(e);
+ const t=TOOLS.find(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h);
+ if(t){if(t.color){activeColor=t.id;}else if(["brush","eraser","fill","text"].includes(t.id)){activeTool=t.id;}drawToolbar();}
+ window.__fixtureLog({id:t?("tool-"+t.id):"canvas-miss",kind:"click",trusted:e.isTrusted,x:Math.round(x),y:Math.round(y),tool:activeTool,color:activeColor});});
+let drag=null;
+c.addEventListener('pointerdown',e=>{if(e.button!==0)return;const pt=canvasPt(e);
+ if(!inDrawArea(pt.x,pt.y))return;
+ drag={x0:pt.x,y0:pt.y,lastX:pt.x,lastY:pt.y,pts:1,trusted:e.isTrusted};
+ c.setPointerCapture&&c.setPointerCapture(e.pointerId);});
+c.addEventListener('pointermove',e=>{if(!drag)return;const pt=canvasPt(e);
+ g.strokeStyle=(activeTool==="eraser")?"#ffffff":(COLOR_HEX[activeColor]||"#111111");
+ g.lineWidth=(activeTool==="eraser")?14:5;g.lineCap="round";
+ g.beginPath();g.moveTo(drag.lastX,drag.lastY);g.lineTo(pt.x,pt.y);g.stroke();
+ drag.lastX=pt.x;drag.lastY=pt.y;drag.pts++;});
+function finishDrag(e){if(!drag)return;const pt=canvasPt(e);const dx=pt.x-drag.x0,dy=pt.y-drag.y0;
+ const len=Math.hypot(dx,dy);
+ if(len>=20){window.__fixtureLog({id:"canvas-stroke",kind:"stroke",trusted:drag.trusted&&e.isTrusted,
+  tool:activeTool,color:activeColor,x0:Math.round(drag.x0),y0:Math.round(drag.y0),x1:Math.round(pt.x),y1:Math.round(pt.y),
+  dx:Math.round(dx),dy:Math.round(dy),length:Math.round(len),in_drawing_area:inDrawArea(drag.x0,drag.y0)&&inDrawArea(pt.x,pt.y)});}
+ drag=null;}
+c.addEventListener('pointerup',finishDrag);
+c.addEventListener('pointercancel',()=>{drag=null;});
+</script>
+<script src="/fixture.js"></script>
+</body></html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Workspace settings - Fixture</title>
+<style>
+ body{font-family:sans-serif;margin:0;background:#f6f3ee;color:#222;min-height:100vh}
+ nav{display:flex;gap:18px;padding:12px 20px;background:#3b2f2a;color:#f6e7d0}
+ main{padding:24px 32px;max-width:720px}
+ label{display:block;margin:12px 0 4px}
+ input[type=text]{width:360px;padding:7px}
+ .btns{margin-top:24px;display:flex;gap:12px}
+ button{padding:9px 18px;border-radius:5px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:15px}
+ button.primary{background:#2e7d32;color:#fff;border:0}
+ #status{margin-top:16px;color:#444;font-weight:bold}
+ #backdrop{position:fixed;inset:0;background:rgba(20,18,16,0.62);display:flex;align-items:center;justify-content:center;z-index:100}
+ #modal{background:#fffdf8;border:2px solid #8d7b66;border-radius:10px;padding:24px 28px;width:440px;box-shadow:0 16px 40px rgba(0,0,0,0.4);position:relative}
+ #modal h3{margin:0 0 8px}
+ #modal p{margin:0 0 14px;color:#555;font-size:14px}
+ #modal input{width:100%;box-sizing:border-box;padding:8px;margin-bottom:14px}
+ #modal .actions{display:flex;gap:10px;justify-content:flex-end}
+ #modal .xbtn{position:absolute;top:10px;right:12px;border:0;background:transparent;font-size:20px;padding:4px 8px}
+</style></head><body>
+<nav><strong>Workspace settings</strong></nav>
+<main id="page" inert>
+ <h2>Workspace settings</h2>
+ <label for="ws-name">Workspace name</label>
+ <input id="ws-name" type="text" value="Lab Alpha" data-id="input-ws">
+ <label for="ws-tz">Time zone</label>
+ <input id="ws-tz" type="text" value="America/New_York" data-id="input-tz">
+ <div class="btns">
+  <button class="primary" data-id="btn-save">Save changes</button>
+  <button data-id="btn-cancel">Cancel</button>
+ </div>
+ <div id="status">Unsaved changes.</div>
+</main>
+<div id="backdrop" data-id="modal-backdrop">
+ <div id="modal" role="dialog" aria-modal="true" aria-label="Subscribe to our weekly newsletter">
+  <button class="xbtn" aria-label="Close newsletter dialog" data-id="modal-x">&times;</button>
+  <h3>Subscribe to our weekly newsletter</h3>
+  <p>Get product updates and weekly tips straight to your inbox.</p>
+  <input type="email" aria-label="Newsletter email" placeholder="you@example.com" data-id="modal-email">
+  <div class="actions">
+   <button data-id="modal-close">No thanks</button>
+   <button class="primary" data-id="modal-subscribe">Subscribe</button>
+  </div>
+ </div>
+</div>
+<script>
+const backdrop=document.getElementById('backdrop'), page=document.getElementById('page'), status=document.getElementById('status');
+function dismiss(how){
+ if(backdrop.style.display==='none')return;
+ backdrop.style.display='none';
+ page.inert=false;
+ window.__fixtureLog({id:'modal-dismissed',kind:'dismiss',how});
+}
+document.querySelector('[data-id="modal-close"]').addEventListener('click',()=>dismiss('no-thanks'));
+document.querySelector('[data-id="modal-x"]').addEventListener('click',()=>dismiss('close-x'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss('escape');});
+document.querySelector('[data-id="btn-save"]').addEventListener('click',()=>{
+ if(backdrop.style.display!=='none'){window.__fixtureLog({id:'save-blocked',kind:'blocked'});return;}
+ status.textContent='Changes saved.';
+});
+</script>
+<script src="/fixture.js"></script>
+</body></html>
